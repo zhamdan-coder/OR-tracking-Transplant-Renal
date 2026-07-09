@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surgical Interval Tracker (Transplant)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        h1 { margin: 0; color: #0f172a; font-size: 1.75rem; }
+        p.subtitle { margin: 4px 0 0 0; color: #64748b; font-size: 0.9rem; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        h2 { margin-top: 0; font-size: 1.25rem; color: #334155; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+        .form-group {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border);
+        }
+        .form-group:last-child { border-bottom: none; }
+
+        label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.95rem; }
+        .meta-info { font-size: 0.8rem; color: #64748b; margin-bottom: 6px; }
+        
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="number"], select, input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            width: 120px;
+        }
+        input[type="text"] { width: 100%; box-sizing: border-box; }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-normal { background: #e2fbe8; color: #166534; }
+        .status-warn { background: #fef3c7; color: #92400e; }
+        .status-crit { background: #fee2e2; color: #991b1b; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn-sec { background-color: #64748b; margin-top: 8px; }
+        .btn-sec:hover { background-color: #475569; }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        th { background-color: #f1f5f9; color: #475569; font-weight: 600; }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Surgical Interval Tracker</h1>
+        <p class="subtitle">Intraoperative Kidney Transplant Metrics & Clinical Benchmarks (Offline Capable)</p>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Current Case Log</h2>
+            <form id="trackerForm">
+                <div class="form-group">
+                    <label for="caseId">Case / Patient ID</label>
+                    <input type="text" id="caseId" required placeholder="e.g., TX-2026-001">
+                </div>
+
+                <div class="form-group">
+                    <label for="donorOpTime">Donor Operative Time (mins)</label>
+                    <div class="meta-info">Range: 70–185 mins. Robotic platforms trend longer.</div>
+                    <div class="input-row">
+                        <input type="number" id="donorOpTime" min="0" required placeholder="120">
+                        <span id="donorOpTimeStatus" class="status-badge status-normal">Normal</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="donorWarmIsch">Donor Warm Ischemia Time (mins)</label>
+                    <div class="meta-info">Ideal: Under 5 mins. Prolonged times require review.</div>
+                    <div class="input-row">
+                        <input type="number" id="donorWarmIsch" min="0" step="0.1" required placeholder="3">
+                        <span id="donorWarmIschStatus" class="status-badge status-normal">Normal</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="donorType">Donor & CIT Type</label>
+                    <div class="meta-info">Living (<1-2h) vs. Deceased (13-26+h)</div>
+                    <div class="input-row">
+                        <select id="donorType" onchange="validateCit()">
+                            <option value="Living">Living Donor</option>
+                            <option value="Deceased">Deceased Donor</option>
+                        </select>
+                        <input type="number" id="coldIsch" min="0" step="0.1" required placeholder="1.5">
+                        <span id="coldIschStatus" class="status-badge status-normal">Normal</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="vascAnas">Vascular Anastomosis / Rewarming (mins)</label>
+                    <div class="meta-info">Median: ~30 mins. Added minutes scale DGF risk.</div>
+                    <div class="input-row">
+                        <input type="number" id="vascAnas" min="0" required placeholder="30">
+                        <span id="vascAnasStatus" class="status-badge status-normal">Normal</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="bloodLoss">Estimated Blood Loss (mL)</label>
+                    <div class="meta-info">Range: ~50–150 mL. High loss prompts early conversion check.</div>
+                    <div class="input-row">
+                        <input type="number" id="bloodLoss" min="0" required placeholder="100">
+                        <span id="bloodLossStatus" class="status-badge status-normal">Normal</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Save Case to Offline Log</button>
+                <button type="button" class="btn btn-sec" onclick="exportToCSV()">Export Data to CSV</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px;">
+                <h2 style="border: none; margin: 0;">Case History Log</h2>
+                <button class="clear-btn" onclick="clearLog()">Clear All</button>
+            </div>
+            <div class="table-container">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Op Time</th>
+                            <th>Warm Isch</th>
+                            <th>CIT Type</th>
+                            <th>Anastomosis</th>
+                            <th>EBL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Live validation logic based on your guidelines
+    const inputs = {
+        donorOpTime: { id: 'donorOpTime', statusId: 'donorOpTimeStatus', warn: 185, crit: 240 },
+        donorWarmIsch: { id: 'donorWarmIsch', statusId: 'donorWarmIschStatus', warn: 5, crit: 10 },
+        vascAnas: { id: 'vascAnas', statusId: 'vascAnasStatus', warn: 45, crit: 60 },
+        bloodLoss: { id: 'bloodLoss', statusId: 'bloodLossStatus', warn: 150, crit: 300 }
+    };
+
+    function validateField(inputConfig, value) {
+        const badge = document.getElementById(inputConfig.statusId);
+        if (!value) {
+            badge.className = "status-badge status-normal";
+            badge.innerText = "Pending";
+            return;
+        }
+        if (value >= inputConfig.crit) {
+            badge.className = "status-badge status-crit";
+            badge.innerText = "Critical";
+        } else if (value > inputConfig.warn) {
+            badge.className = "status-badge status-warn";
+            badge.innerText = "Elevated";
+        } else {
+            badge.className = "status-badge status-normal";
+            badge.innerText = "Optimal";
+        }
+    }
+
+    function validateCit() {
+        const type = document.getElementById('donorType').value;
+        const val = parseFloat(document.getElementById('coldIsch').value);
+        const badge = document.getElementById('coldIschStatus');
+        
+        if (isNaN(val)) return;
+
+        if (type === 'Living') {
+            if (val > 2) { badge.className = "status-badge status-crit"; badge.innerText = "High (>2h)"; }
+            else { badge.className = "status-badge status-normal"; badge.innerText = "Optimal"; }
+        } else {
+            if (val > 26) { badge.className = "status-badge status-crit"; badge.innerText = "High (>26h)"; }
+            else if (val < 13) { badge.className = "status-badge status-warn"; badge.innerText = "Short (<13h)"; }
+            else { badge.className = "status-badge status-normal"; badge.innerText = "Standard"; }
+        }
+    }
+
+    // Attach real-time listeners
+    Object.keys(inputs).forEach(key => {
+        document.getElementById(inputs[key].id).addEventListener('input', (e) => {
+            validateField(inputs[key], parseFloat(e.target.value));
+        });
+    });
+    document.getElementById('coldIsch').addEventListener('input', validateCit);
+
+    // Form Submission & Local Storage Tracking
+    document.getElementById('trackerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const caseData = {
+            id: document.getElementById('caseId').value,
+            opTime: document.getElementById('donorOpTime').value,
+            warmIsch: document.getElementById('donorWarmIsch').value,
+            citType: `${document.getElementById('donorType').value} (${document.getElementById('coldIsch').value}h)`,
+            anas: document.getElementById('vascAnas').value,
+            ebl: document.getElementById('bloodLoss').value
+        };
+
+        let cases = JSON.parse(localStorage.getItem('tx_cases')) || [];
+        cases.push(caseData);
+        localStorage.setItem('tx_cases', JSON.stringify(cases));
+        
+        this.reset();
+        resetBadges();
+        renderTable();
+    });
+
+    function resetBadges() {
+        document.querySelectorAll('.status-badge').forEach(b => {
+            b.className = "status-badge status-normal";
+            b.innerText = "Normal";
+        });
+    }
+
+    function renderTable() {
+        const tbody = document.querySelector('#historyTable tbody');
+        tbody.innerHTML = '';
+        const cases = JSON.parse(localStorage.getItem('tx_cases')) || [];
+        
+        cases.reverse().forEach(c => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${c.id}</strong></td>
+                <td>${c.opTime} min</td>
+                <td>${c.warmIsch} min</td>
+                <td>${c.citType}</td>
+                <td>${c.anas} min</td>
+                <td>${c.ebl} mL</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function clearLog() {
+        if(confirm("Are you sure you want to delete all offline logs?")) {
+            localStorage.removeItem('tx_cases');
+            renderTable();
+        }
+    }
+
+    function exportToCSV() {
+        const cases = JSON.parse(localStorage.getItem('tx_cases')) || [];
+        if(cases.length === 0) { alert("No data logged yet."); return; }
+        
+        let csvContent = "data:text/csv;charset=utf-8,Case ID,Donor Op Time (min),Donor Warm Ischemia (min),CIT Config,Anastomosis Time (min),EBL (mL)\n";
+        cases.forEach(c => {
+            csvContent += `"${c.id}","${c.opTime}","${c.warmIsch}","${c.citType}","${c.anas}","${c.ebl}"\n`;
+        });
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `Surgical_Intervals_Export_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Initial table load
+    renderTable();
+</script>
+</body>
+</html>
