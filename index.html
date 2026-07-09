@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Transplant Operational Dashboard - An-Najah Hospital</title>
+    <style>
+        /* 100% Offline-Embedded Design Architecture - Safe against institutional firewalls */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: #003366;
+            color: white;
+            padding: 15px 20px;
+            border-bottom: 4px solid #f59e0b;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            width: 100%;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo-circle {
+            background-color: white;
+            color: #003366;
+            font-weight: bold;
+            font-size: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-text h1 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+        .brand-text p {
+            margin: 0;
+            font-size: 11px;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tracker-box {
+            background-color: #002244;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .progress-wrapper {
+            text-align: center;
+        }
+        .progress-title {
+            font-size: 10px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 2px;
+        }
+        #completion-badge {
+            color: #fbbf24;
+            font-size: 18px;
+            font-weight: 900;
+        }
+        .bar-bg {
+            width: 120px;
+            background-color: #475569;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        #completion-bar {
+            height: 100%;
+            background-color: #10b981;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .main-layout {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        @media (min-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 320px 1fr;
+            }
+        }
+        aside {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .card {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-top: 0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+        .input-group {
+            margin-bottom: 10px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 7px 10px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            color: #1e293b;
+            box-sizing: border-box;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .filter-btn {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: none;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover {
+            background-color: #f1f5f9;
+        }
+        .filter-btn.active {
+            background-color: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge {
+            background-color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .filter-btn.active .badge {
+            background-color: #bae6fd;
+        }
+        .timer-card {
+            background-color: #0f172a;
+            color: white;
+        }
+        .timer-display {
+            font-family: monospace;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            background-color: #020617;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+            letter-spacing: 1px;
+            color: #34d399;
+        }
+        .timer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn {
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            font-size: 11px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .btn-start { background-color: #059669; }
+        .btn-start:hover { background-color: #10b981; }
+        .btn-stop { background-color: #dc2626; }
+        .btn-stop:hover { background-color: #ef4444; }
+        
+        main {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .section-header {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-header:first-of-type { margin-top: 0; }
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #003366;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .section-focus {
+            font-size: 11.5px;
+            color: #475569;
+            margin: -10px 0 15px 0;
+            font-weight: 500;
+            background-color: #f8fafc;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px dashed #cbd5e1;
+        }
+        .section-tag {
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .phase-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 20px 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #f1f5f9;
+            padding: 6px 10px;
+            border-left: 4px solid #475569;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* Department Tags Backing Colors */
+        .tag-coord { background-color: #0284c7; }
+        .tag-nephrology { background-color: #059669; }
+        .tag-donor { background-color: #d97706; }
+        .tag-surgery { background-color: #2563eb; }
+        .tag-urology { background-color: #7c3aed; }
+        .tag-icu { background-color: #e11d48; }
+        .tag-ref { background-color: #64748b; }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 14px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .checkbox-item:hover { 
+            background-color: #f1f5f9; 
+            border-color: #cbd5e1;
+        }
+        .checkbox-item.checked-row {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .checkbox-item input[type="checkbox"] {
+            margin-top: 3px;
+            margin-right: 14px;
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .item-text {
+            flex-grow: 1;
+        }
+        .font-title {
+            display: block;
+            font-weight: 700;
+            font-size: 13px;
+            color: #1e293b;
+        }
+        .font-desc {
+            display: block;
+            font-size: 12px;
+            color: #475569;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+        .nested-box {
+            margin-top: 8px;
+            padding-left: 10px;
+            border-left: 2px dashed #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .tip-box {
+            background-color: #fffde7;
+            border-left: 4px solid #eab308;
+            padding: 10px 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #713f12;
+            font-weight: 500;
+        }
+        .info-box {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 10px 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #1e40af;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 20px 0;
+            font-size: 12px;
+        }
+        table, th, td { border: 1px solid #e2e8f0; }
+        th { background-color: #f8fafc; padding: 8px 10px; text-align: left; font-weight: 700; color: #1e293b; }
+        td { padding: 8px 10px; vertical-align: top; }
+        
+        .sign-off-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 35px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+        @media (min-width: 768px) {
+            .sign-off-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .sign-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .sign-card label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #003366;
+            margin-bottom: 6px;
+        }
+        .sign-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .sign-inputs input {
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 11px;
+            background: white;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .hidden { display: none !important; }
+        
+        ul { margin: 5px 0; padding-left: 20px; font-size: 12px; color: #475569; }
+        li { margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <div class="logo-circle">NU</div>
+                <div class="brand-text">
+                    <h1>AN-NAJAH NATIONAL UNIVERSITY HOSPITAL</h1>
+                    <p>Faculty of Medicine & Health Sciences • Urology · Renal Transplantation Program</p>
+                </div>
+            </div>
+            <div class="tracker-box">
+                <div class="progress-wrapper">
+                    <span class="progress-title">Overall Dashboard Metrics</span>
+                    <span id="completion-badge">0%</span>
+                </div>
+                <div class="bar-bg">
+                    <div id="completion-bar"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        
+        <aside>
+            <div class="card">
+                <h3 class="card-title">Case Matrix Identifiers</h3>
+                <div class="input-group">
+                    <label>Recipient Name:</label>
+                    <input type="text" id="meta-rec-name" placeholder="Enter Recipient Name">
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Recipient MRN:</label>
+                        <input type="text" id="meta-rec-mrn" placeholder="MRN">
+                    </div>
+                    <div class="input-group">
+                        <label>ICU Room / Bed:</label>
+                        <input type="text" id="meta-icu-bed" placeholder="Bed No.">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Donor Name:</label>
+                    <input type="text" id="meta-don-name" placeholder="Enter Donor Name">
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Donor MRN:</label>
+                        <input type="text" id="meta-don-mrn" placeholder="MRN">
+                    </div>
+                    <div class="input-group">
+                        <label>Surgical Ward:</label>
+                        <input type="text" id="meta-surg-ward" placeholder="Room No.">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Date of Surgery:</label>
+                        <input type="date" id="meta-surg-date">
+                    </div>
+                    <div class="input-group">
+                        <label>Procedure Type:</label>
+                        <select id="meta-proc-type">
+                            <option value="">Select Option</option>
+                            <option value="related">Living Related</option>
+                            <option value="unrelated">Living Unrelated</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Operational Track Filter</h3>
+                <button onclick="filterDept('all')" id="tab-all" class="filter-btn active">
+                    <span>Show All Tracks</span>
+                    <span class="badge" id="count-all">0</span>
+                </button>
+                <button onclick="filterDept('coord')" id="tab-coord" class="filter-btn">
+                    <span>Pre-Incision / Time-Out</span>
+                    <span class="badge" id="count-coord">0</span>
+                </button>
+                <button onclick="filterDept('nephrology')" id="tab-nephrology" class="filter-btn">
+                    <span>1: Transplant Nephrology</span>
+                    <span class="badge" id="count-nephrology">0</span>
+                </button>
+                <button onclick="filterDept('donor')" id="tab-donor" class="filter-btn">
+                    <span>2: Donor Operating Room</span>
+                    <span class="badge" id="count-donor">0</span>
+                </button>
+                <button onclick="filterDept('surgery')" id="tab-surgery" class="filter-btn">
+                    <span>3: Transplant Surgery</span>
+                    <span class="badge" id="count-surgery">0</span>
+                </button>
+                <button onclick="filterDept('urology')" id="tab-urology" class="filter-btn">
+                    <span>4: Urology Reconstruction</span>
+                    <span class="badge" id="count-urology">0</span>
+                </button>
+                <button onclick="filterDept('icu')" id="tab-icu" class="filter-btn">
+                    <span>5: ICU Recipient Recovery</span>
+                    <span class="badge" id="count-icu">0</span>
+                </button>
+                <button onclick="filterDept('ref')" id="tab-ref" class="filter-btn">
+                    <span>Clinical Metrics & Reference</span>
+                    <span class="badge" id="count-ref">0</span>
+                </button>
+            </div>
+
+            <div class="card timer-card">
+                <h3 class="card-title" style="color: #fbbf24; border-color: #1e293b;">Intraoperative WIT Tracker</h3>
+                <div class="timer-display" id="wit-display">00:00</div>
+                <div class="timer-grid">
+                    <button onclick="startWIT()" class="btn btn-start">Clamp Executed</button>
+                    <button onclick="stopWIT()" class="btn btn-stop">Perfusion Flush</button>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <div id="checklist-container">
+                
+                <div class="dept-section" data-dept="coord">
+                    <div class="section-header">
+                        <span class="section-tag tag-coord">Pre-Incision</span>
+                        <h2 class="section-title">Pre-Incision Coordination &amp; Combined Time-Out (Both Rooms)</h2>
+                    </div>
+                    <div class="section-focus">Focus: Synchronised workflow across two surgical rooms before incision to minimise ischaemia times.</div>
+                    
+                    <div class="phase-title">1.1 Sign In (Donor Room) — Before Induction of Anaesthesia</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Donor Identity &amp; Consent Verification</span>
+                            <span class="font-desc">Confirm donor identity, signed consent for nephrectomy, and laterality (left vs right) verbally with the donor and against chart documents.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Immunological Parameter Check</span>
+                            <span class="font-desc">ABO compatibility and final cross-match result documented and physically available in both rooms.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Donor Angiography Display</span>
+                            <span class="font-desc">Donor imaging (CT angiography / 3D reconstruction) displayed in the OR: number of renal arteries, veins, ureteral anatomy, and variants flagged.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Laterality Confirmation</span>
+                            <span class="font-desc">Which kidney is being retrieved is confirmed against imaging and marked (left preferred when anatomy is equivalent, due to longer renal vein).</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Anaesthesia &amp; Prophylaxis Review</span>
+                            <span class="font-desc">Anaesthesia machine, airway equipment, and IV access checked; antibiotic prophylaxis timing confirmed.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Thromboprophylaxis Deployment</span>
+                            <span class="font-desc">Sequential compression devices / DVT prophylaxis applied and verified functioning.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Blood Product Reserve</span>
+                            <span class="font-desc">Blood products cross-matched and available per institutional protocol.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Inter-Room Communication Line</span>
+                            <span class="font-desc">Direct communication line established between donor room and recipient room (phone/intercom) confirmed working.</span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">1.2 Combined Time Out — Before Donor Skin Incision</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Independent Verbal Confirmation</span>
+                            <span class="font-desc">Both operating rooms independently confirm patient identity, procedure, and site/laterality aloud.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-index checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Recipient Room Synchronization</span>
+                            <span class="font-desc">Recipient room confirms recipient is ready to be brought back / anaesthesia induction timing coordinated so that cold ischaemia time is minimised.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Dissection Alignment Communication</span>
+                            <span class="font-desc">Estimated donor nephrectomy-to-extraction time communicated to recipient team so iliac dissection can be timed to finish close to graft arrival.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Anatomical Variant Review</span>
+                            <span class="font-desc">Anticipated critical steps, blood loss risk, and any donor-specific anatomical variants reviewed by the donor team.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Recipient Status Briefing</span>
+                            <span class="font-desc">Recipient team confirms dialysis access status, last dialysis session, and volume status.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Immunosuppression Induction Sync</span>
+                            <span class="font-desc">Immunosuppression induction agent given/timed per protocol in recipient room.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Back-Table Verification</span>
+                            <span class="font-desc">Back-table set up, ice slush, preservation solution (HTK, UW, etc.), and instrument tray confirmed present and sterile.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dept-section" data-dept="nephrology">
+                    <div class="section-header">
+                        <span class="section-tag tag-nephrology">Section 1</span>
+                        <h2 class="section-title">TRANSPLANT NEPHROLOGY CHECKLIST</h2>
+                    </div>
+                    <div class="section-focus">Focus: Pre-op optimization, immunological final verification, and medical management.</div>
+                    
+                    <div class="phase-title">Phase A: Pre-Operative Assessment &amp; Clearances</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Immunological Final Sign-Off</span>
+                            <span class="font-desc">Review and document the final Stat Cross-Match (CDC and Flow Cytometry) result. Must be negative.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">ABO Group Double-Check</span>
+                            <span class="font-desc">Re-verify and doublecheck ABO blood group compatibility for both donor and recipient against official lab prints.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Dialysis Optimization Review</span>
+                            <span class="font-desc">Review status of final pre-transplant dialysis session (Target: minimal fluid overload, normal serum Potassium &lt; 5.0 mEq/L).</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Baseline Laboratory Panel Review</span>
+                            <span class="font-desc">Verify today's CBC, Coagulation Profile (PT/INR, PTT), Electrolytes, and Urea/Creatinine levels.</span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">Phase B: Induction Immunosuppression Delivery</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Induction Agent Verification Protocol</span>
+                            <span class="font-desc">Confirm specific agent protocol ordered based on PRA immunological risk:</span>
+                            <div class="nested-box">
+                                <label onclick="event.stopPropagation()" style="display:flex; align-items:center; font-size:11.5px; color:#475569;"><input type="checkbox" onchange="updateProgress()" class="chk-box-sub" style="margin-right:8px; width:14px; height:14px;"> Basiliximab (IL-2 Receptor Antagonist): Verify Dose 1 (20 mg IV) is mixed and ready for delivery.</label>
+                                <label onclick="event.stopPropagation()" style="display:flex; align-items:center; font-size:11.5px; color:#475569;"><input type="checkbox" onchange="updateProgress()" class="chk-box-sub" style="margin-right:8px; width:14px; height:14px;"> Anti-Thymocyte Globulin (ATG): Verify dose calculation based on actual weight, central line access ready, and pre-medications ordered (Steroids/Antihistamines).</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Intraoperative Corticosteroid Pulse</span>
+                            <span class="font-desc">Confirm Methylprednisolone pulse dose (typically 250mg - 500mg IV) is available for intraoperative administration.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Post-Op Day 1 Maintenance Stock</span>
+                            <span class="font-desc">Verify oral baseline maintenance medications (Tacrolimus/Mycophenolate) are available in the pharmacy for post-op day 1.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dept-section" data-dept="donor">
+                    <div class="section-header">
+                        <span class="section-tag tag-donor">Section 2</span>
+                        <h2 class="section-title">Donor Operating Room: Setup &amp; Stepwise Laparoscopic Nephrectomy</h2>
+                    </div>
+                    <div class="section-focus">Focus: Team roles, lateral setup, and laparoscopic transperitoneal retrieval execution.</div>
+                    
+                    <div class="phase-title">2.1 Donor Room Staff Assignments</div>
+                    <table>
+                        <thead><tr><th>Role</th><th>Responsibility</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Lead Surgeon</strong></td><td>Renal dissection, vascular control, extraction decision, haemostasis</td></tr>
+                            <tr><td><strong>First Assistant</strong></td><td>Camera/retraction, stapler co-loading, specimen bag positioning</td></tr>
+                            <tr><td><strong>Scrub Nurse/Tech</strong></td><td>Instrument tray, stapler cartridge management, energy device setup</td></tr>
+                            <tr><td><strong>Circulating Nurse</strong></td><td>Counts, positioning aids, communication with recipient room</td></tr>
+                            <tr><td><strong>Anaesthesiology</strong></td><td>Intravascular volume, mild hydration strategy, mannitol/diuretic timing before clamping</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="phase-title">2.2 Patient Positioning Protocol</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Modified Lateral Decubitus</span>
+                            <span class="font-desc">Approximately 60–70° with the side of nephrectomy uppermost; kidney bar/bean bag rest at iliac crest level. Table flexed to open space between costal margin and iliac crest.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Arm &amp; Pressure Padding</span>
+                            <span class="font-desc">Axillary roll placed for dependent arm; both arms padded and secured; pressure points padded.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Conversion Table Capability</span>
+                            <span class="font-desc">Confirm table is capable of intraoperative rotation toward supine if conversion to open surgery is required.</span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">2.3 Instrumentation Set (Donor Room)</div>
+                    <table>
+                        <thead><tr><th>Category</th><th>Items</th></tr></thead>
+                        <tbody>
+                            <tr><td>Access/Optics</td><td>Veress needle/Hasson open access, 3-4 lap ports (3 working + 1 camera), 30° laparoscope, tower</td></tr>
+                            <tr><td>Vascular Control</td><td>Lap vascular stapler with white/grey loads, Hem-o-lok clips (L & M with applier), buldogs backup</td></tr>
+                            <tr><td>Conversion Set</td><td>Open nephrectomy instrument set immediately available inside the room (not on standby elsewhere)</td></tr>
+                            <tr><td>Transfer Station</td><td>Sterile basin with iced saline slush ready at the field for immediate specimen cold immersion</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="tip-box">★ <strong>Vascular Stapler Tip:</strong> Have the vascular stapler loaded and test-fired on the back table before it is needed — fumbling during vessel control is a preventable source of delay.</div>
+
+                    <div class="phase-title">3.1 - 3.4 Stepwise Laparoscopic Dissection Workflow</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Access &amp; Diagnostic Laparoscopy</span>
+                            <span class="font-desc">Establish pneumoperitoneum (12–15 mmHg). Place periumbilical camera port and 2-3 working ports under vision lateral to rectus. Run diagnostic scan.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Colon Mobilisation (White Line of Toldt)</span>
+                            <span class="font-desc">Incise line of Toldt; reflect colon medially to expose Gerota's fascia. Perform splenic flexure mobilisation only as needed to save time. Trace gonadal vein.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Ureter &amp; Lower Pole Isolation</span>
+                            <span class="font-desc">Preserve ureter en bloc with peri-ureteral tissue and gonadal vein to safeguard blood supply. Mobilise lower pole, identifying any lower-pole accessory arteries.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Upper Pole &amp; Hilar Skeletonisation</span>
+                            <span class="font-desc">Left side: divide adrenal vein early. Skeletonise renal artery and vein free of lymphatic/areolar tissue. Reconfirm findings against CT angiography.</span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">3.6 - 3.8 Vascular Division, Organ Extraction &amp; Closure</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Pre-Clamping Diuresis and Extraction Setup</span>
+                            <span class="font-desc">Confirm kidney is attached only by hilum and ureter. Divide ureter distally with adequate periureteral envelope. Administer IV hydration bolus + mannitol/furosemide.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Vascular Transection Milestone</span>
+                            <span class="font-desc">Divide renal artery first (stapler or multiple Hem-o-loks). Divide renal vein as distally as possible to retain maximal length. <strong>Announce time of artery division aloud (Start of WIT).</strong></span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Entrapment &amp; Cold Immersion</span>
+                            <span class="font-desc">Extract kidney through Pfannenstiel/periumbilical incision via bag without delay. Immerge instantly into iced slush station. <strong>Log Cold Immersion Time (End of WIT).</strong></span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Fossa Inspection &amp; Closure</span>
+                            <span class="font-desc">Inspect renal fossa for hidden venous bleeding at reduced pneumoperitoneum pressure. Close incisions in layers; confirm correct counts.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dept-section" data-dept="surgery">
+                    <div class="section-header">
+                        <span class="section-tag tag-surgery">Section 3</span>
+                        <h2 class="section-title">TRANSPLANT SURGERY &amp; BACK-TABLE CHECKLIST</h2>
+                    </div>
+                    <div class="section-focus">Focus: Allograft flushing, structural preparation, recipient exposure, and vascular anastomosis execution.</div>
+                    
+                    <div class="phase-title">4.1 - 4.3 Back-Table Setup, Organ Prep &amp; Handoff</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Gravity Perfusion Milestone</span>
+                            <span class="font-desc">Flush via renal artery under gentle gravity pressure with pre-cooled preservation solution (UW / HTK) until venous effluent runs completely clear.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Graft Tailoring &amp; Multi-Vessel Strategy</span>
+                            <span class="font-desc">Trim fat conservatively protecting hilar pad and ureteral branches. Assess accessory vessels; execute venous lengthening if managing a right-graft/short vein.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Dual-Room Handoff Verification</span>
+                            <span class="font-desc">Verify signed consent forms in charts. Confirm vessel count, structural anomalies, and transport metrics directly between surgical teams.</span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">5.1 - 5.3 Recipient Room Setup &amp; Exposure</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Positioning &amp; Bladder Distension</span>
+                            <span class="font-desc">Supine positioning; place Foley catheter. Distend bladder with sterile saline and clamp catheter to facilitate visualization during implantation.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Extraperitoneal Fossa Isolation</span>
+                            <span class="font-desc">Approach fossa via curvilinear lower-quadrant incision. Mobilise external/common iliac artery and vein. <strong>Ligate all peri-iliac lymphatics to avoid lymphoceles.</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">6.2 - 6.3 Vascular Implantation &amp; Reperfusion</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Veno-Venous Implantation</span>
+                            <span class="font-desc">Execute running end-to-side veno-venous anastomosis (donor renal vein to recipient external iliac vein) using double-armed monofilament fine suture.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Artero-Arterial Implantation</span>
+                            <span class="font-desc">Perform end-to-side arterial anastomosis to external or common iliac artery (favoured over internal iliac by EAU guidelines due to plaque variations). Log CIT and Rewarming/Anast WIT.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Graft Reperfusion Assessment</span>
+                            <span class="font-desc">Optimize hemodynamics with anaesthesia. Release venous clamp first, then arterial. Verify turgor, pink color change, palpable pulse, Doppler signals, and absence of leaks.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dept-section" data-dept="urology">
+                    <div class="section-header">
+                        <span class="section-tag tag-urology">Section 4</span>
+                        <h2 class="section-title">UROLOGY RECONSTRUCTION CHECKLIST</h2>
+                    </div>
+                    <div class="section-focus">Focus: Allograft ureteral preparation, bladder reconstruction, anti-reflux stent deployment, and drainage control.</div>
+                    
+                    <div class="phase-title">Phase A: Pre-Anastomosis Preparation</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Ureteral Viability Assessment</span>
+                            <span class="font-desc">Inspect the extracted donor ureter. Verify excellent micro-vascular blood supply via active adventitial bleeding and ensure there is no twisting or structural kinking.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Bladder Exposure &amp; Distension</span>
+                            <span class="font-desc">Distend the recipient bladder using sterile saline via a Foley catheter to expose the anterior-lateral bladder wall safely.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Stent Configuration Preparation</span>
+                            <span class="font-desc">Confirm the presence of the specified Double-J (DJ) ureteral stent (typically 4.7 French, 14-16 cm) on the sterile field.</span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">Phase B: Urinary Reconstruction Milestones</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Ureteroneocystostomy Execution</span>
+                            <span class="font-desc">Create the ureter-to-bladder anastomosis using the designated surgical technique (EAU favoured extravesical Lich-Gregoir approach).</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Anti-Reflux Mechanism Tunneling</span>
+                            <span class="font-desc">Incise detrusor muscle without breaching mucosa to construct an adequate submucosal tunnel over the ureter to prevent retrograde urine flow post-operatively.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">DJ Stent Deployment</span>
+                            <span class="font-desc">Complete mucosa-to-mucosa spatulated suturing over the indwelling DJ stent, ensuring appropriate proximal loop placement in renal pelvis and distal loop in bladder.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Watertight Anastomosis Check</span>
+                            <span class="font-desc">Inspect the bladder detrusor closure line line for absolute watertight integrity. Test bladder with fluid to ensure zero leaks.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Deep Surgical Drain Placement</span>
+                            <span class="font-desc">Place a deep Jackson-Pratt (JP) closed suction drain adjacent to the vascular and ureteral anastomosis sites to monitor for early hematoma or urine leak.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dept-section" data-dept="icu">
+                    <div class="section-header">
+                        <span class="section-tag tag-icu">Section 5</span>
+                        <h2 class="section-title">INTENSIVE CARE UNIT (ICU) RECIPIENT RECOVERY</h2>
+                    </div>
+                    <div class="section-focus">Focus: High-acuity reverse isolation, hourly fluid balance synchronization, and hemodynamic perfusion management.</div>
+                    
+                    <div class="phase-title">Phase A: Immediate Bedside Admission &amp; Isolation Barrier</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Dedicated Single Room Protocol</span>
+                            <span class="font-desc">Confirm the recipient is admitted directly into the pre-prepared Single Isolation Room. Verify active isolation signage on the door.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Reverse Isolation Engineering Controls</span>
+                            <span class="font-desc">Verify PPE cart at threshold, restricted visitor logging, and assigned one-to-one nursing staff allocation.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Monitoring Line Attachment</span>
+                            <span class="font-desc">Connect all invasive monitor lines immediately upon transfer: arterial line for continuous blood pressure tracking, CVC for central venous pressure tracking, and Foley line.</span>
+                        </div>
+                    </div>
+
+                    <div class="phase-title">Phase B: Critical Post-Operative Hourly Protocols</div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Hourly Fluid Resuscitation Dynamics</span>
+                            <span class="font-desc">Measure and log Urine Output (UOP) <strong>every 60 minutes</strong>. Administer IV replacement infusions (Normal Saline or 0.45% Saline) hour-by-hour calculated exactly as: <em>Previous Hour UOP + Ordered Baseline Fluid Volume</em> (mL-for-mL replacement).</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Hemodynamic Optimization for Perfusion</span>
+                            <span class="font-desc">Maintain continuous Mean Arterial Pressure (MAP) target at <strong>&ge; 80–85 mmHg</strong> to avoid allograft hypoperfusion. Titrate ordered IV crystalloids or low-dose vasopressors accordingly.</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Surgical Drain Monitoring</span>
+                            <span class="font-desc">Track Jackson-Pratt (JP) drain outputs hourly. Document color and volume; immediately report changes indicating active bleeding or clear high-volume output (suspected urine leak).</span>
+                        </div>
+                    </div>
+                    <div class="checkbox-item" onclick="toggleRow(this, event)">
+                        <input type="checkbox" onchange="updateProgress()" class="chk-box">
+                        <div class="item-text">
+                            <span class="font-title">Emergency Bedside Doppler Ultrasound</span>
+                            <span class="font-desc">Confirm baseline Bedside Doppler Ultrasound of the renal allograft is performed by Radiology within the first 2–4 hours post-arrival to verify patent arterial and venous blood flow.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dept-section" data-dept="ref">
+                    <div class="section-header">
+                        <span class="section-tag tag-ref">Reference</span>
+                        <h2 class="section-title">Clinical Metrics, Decision Supports &amp; Troubleshooting Guides</h2>
+                    </div>
+                    <div class="section-focus">Reference data synthesized from EAU Guidelines Update 2024/2025 and contemporary 2023-2025 comparative series.</div>
+                    
+                    <div class="phase-title">Section 7: Operative Timing Benchmarks</div>
+                    <table>
+                        <thead>
+                            <tr><th>Interval</th><th>Typical Reported Range</th><th>Clinical Significance</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Donor operative time (laparoscopic)</td><td>&asymp;70–185 minutes depending on technique/platform</td><td>Robotic platforms tend to run longer than pure laparoscopy in comparative series.</td></tr>
+                            <tr><td>Donor warm ischaemia (vessel division &rarr; cold immersion)</td><td>Typically well under 5 minutes in efficient manual extractions</td><td>Prolonged donor warm ischaemia is minimised by rehearsed extraction sequence.</td></tr>
+                            <tr><td>Cold ischaemia time (flush &rarr; reperfusion)</td><td>Living donor: under 1–2 hours; Deceased donor: highly variable (13–26+ hours)</td><td>Shorter CIT is generally favourable; living-donor transplants benefit from close room coordination.</td></tr>
+                            <tr><td>Vascular anastomosis / rewarming time</td><td>Historical cohort median &asymp;30 minutes (IQR 24–45)</td><td>Independently associated with delayed graft function — each added minute carries risk.</td></tr>
+                            <tr><td>Estimated blood loss (donor nephrectomy)</td><td>&asymp;50–150 mL in contemporary series</td><td>Higher losses should prompt early conversion consideration.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="phase-title">Section 8: Vascular Anastomosis Decision Support</div>
+                    <table>
+                        <thead>
+                            <tr><th>Scenario</th><th>Typical Challenge</th><th>Technical Adaptation</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Left donor kidney</td><td>Long renal vein, generally straightforward</td><td>Standard end-to-side veno-venous anastomosis to external iliac vein.</td></tr>
+                            <tr><td>Right donor kidney &mdash; short vein</td><td>Increases tension/kinking risk; higher historical venous complication rates</td><td>Divide vein as distally as possible on donor side; consider gonadal vein patch, cryopreserved allograft, or common iliac venotomy.</td></tr>
+                            <tr><td>Multiple renal arteries</td><td>Risk of segmental ischaemia if a branch is missed</td><td>Ex vivo reconstruction: common ostium/Carrel patch where anatomy allows, or separate sequential anastomoses safeguarding lower pole ureteral branches.</td></tr>
+                            <tr><td>Very short or injured vessels / redo cases</td><td>Inadequate length for tension-free anastomosis</td><td>Interposition graft (cryopreserved vascular allograft or autologous vein) or proximal anastomosis relocations.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="phase-title">Section 9: Troubleshooting Tips &amp; Pitfalls</div>
+                    <ul>
+                        <li><strong>Donor Side:</strong> Reduce pneumoperitoneum pressure before final inspection of the renal fossa—venous oozing is often hidden at 12–15 mmHg. Preserve gonadal vein and periureteral tissue en bloc to safeguard blood supply.</li>
+                        <li><strong>Back Table:</strong> Keep the graft completely immersed in iced slush at all times except during active tailoring steps. Trim hilar fat conservatively to prevent lymphocele risks and protect small vessels.</li>
+                        <li><strong>Recipient Side:</strong> Confirm final graft orientation by provisionally sitting the kidney in the iliac fossa before running the final anastomotic stitches. Notify anaesthesiology before de-clamping so that volume and pressure are optimised at reperfusion to mitigate DGF. Ligate rather than simply cauterise peri-iliac lymphatics to mitigate lymphocele risks.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="sign-off-grid">
+                <div class="sign-card">
+                    <label>Transplant Nephrologist Authorization</label>
+                    <div class="sign-inputs">
+                        <input type="text" id="sign-neph-name" placeholder="Physician Name">
+                        <input type="text" id="sign-neph-date" placeholder="Date (DD/MM/YYYY)">
+                    </div>
+                </div>
+                <div class="sign-card">
+                    <label>Transplant Surgeon Clearance</label>
+                    <div class="sign-inputs">
+                        <input type="text" id="sign-surg-name" placeholder="Surgeon Name">
+                        <input type="text" id="sign-surg-date" placeholder="Date (DD/MM/YYYY)">
+                    </div>
+                </div>
+                <div class="sign-card">
+                    <label>Attending Urologist Sign-Off</label>
+                    <div class="sign-inputs">
+                        <input type="text" id="sign-uro-name" placeholder="Urologist Name">
+                        <input type="text" id="sign-uro-date" placeholder="Date (DD/MM/YYYY)">
+                    </div>
+                </div>
+                <div class="sign-card">
+                    <label>ICU Charge Nurse / MD Validation</label>
+                    <div class="sign-inputs">
+                        <input type="text" id="sign-icu-name" placeholder="Validator Name">
+                        <input type="text" id="sign-icu-date" placeholder="Date (DD/MM/YYYY)">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Intraoperative Warm Ischemia Time (WIT) Tracker Variables
+        let timerInterval = null;
+        let startTime = null;
+
+        function startWIT() {
+            if (timerInterval) return;
+            startTime = localStorage.getItem('global_wit_start_time') ? parseInt(localStorage.getItem('global_wit_start_time')) : Date.now();
+            if (!localStorage.getItem('global_wit_start_time')) {
+                localStorage.setItem('global_wit_start_time', startTime);
+            }
+            timerInterval = setInterval(updateTimerDisplay, 1000);
+        }
+
+        function stopWIT() {
+            if (!timerInterval) return;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            localStorage.removeItem('global_wit_start_time');
+        }
+
+        function updateTimerDisplay() {
+            if (!startTime) return;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+            const secs = String(elapsed % 60).padStart(2, '0');
+            document.getElementById('wit-display').innerText = `${mins}:${secs}`;
+        }
+
+        // Functional Filter System
+        function filterDept(dept) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${dept}`).classList.add('active');
+            
+            document.querySelectorAll('.dept-section').forEach(section => {
+                if (dept === 'all' || section.getAttribute('data-dept') === dept) {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+        }
+
+        // Checklist Node Engine logic
+        function toggleRow(row, event) {
+            if (event.target.type === 'checkbox') return;
+            const checkbox = row.querySelector('.chk-box');
+            checkbox.checked = !checkbox.checked;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const allItems = document.querySelectorAll('.checkbox-item');
+            let totalWeights = 0;
+            let checkedWeights = 0;
+
+            allItems.forEach((item, index) => {
+                const parentCheck = item.querySelector('.chk-box');
+                const nestedBox = item.querySelector('.nested-box');
+                
+                if (parentCheck.checked) {
+                    item.classList.add('checked-row');
+                } else {
+                    item.classList.remove('checked-row');
+                }
+
+                if (nestedBox) {
+                    const subs = nestedBox.querySelectorAll('.chk-box-sub');
+                    const totalSubs = subs.length;
+                    let checkedSubs = 0;
+                    subs.forEach(s => { if(s.checked) checkedSubs++; });
+
+                    totalWeights += 1;
+                    if (parentCheck.checked) {
+                        checkedWeights += 0.5 + ((checkedSubs / totalSubs) * 0.5);
+                    } else {
+                        checkedWeights += (checkedSubs / totalSubs) * 0.5;
+                    }
+                } else {
+                    totalWeights += 1;
+                    if (parentCheck.checked) checkedWeights += 1;
+                }
+                
+                localStorage.setItem(`combi_chk_item_${index}`, parentCheck.checked);
+            });
+
+            const percent = totalWeights > 0 ? Math.round((checkedWeights / totalWeights) * 100) : 0;
+            document.getElementById('completion-badge').innerText = `${percent}%`;
+            document.getElementById('completion-bar').style.width = `${percent}%`;
+
+            calculateBadges();
+        }
+
+        function calculateBadges() {
+            const tracks = ['coord', 'nephrology', 'donor', 'surgery', 'urology', 'icu'];
+            let grandTotal = 0;
+
+            tracks.forEach(t => {
+                const block = document.querySelector(`.dept-section[data-dept="${t}"]`);
+                if (block) {
+                    const elements = block.querySelectorAll('.chk-box');
+                    let count = 0;
+                    elements.forEach(el => { if(!el.checked) count++; });
+                    document.getElementById(`count-${t}`).innerText = count;
+                    grandTotal += count;
+                }
+            });
+            
+            // Reference items count
+            const refBlock = document.querySelector('.dept-section[data-dept="ref"]');
+            document.getElementById('count-ref').innerText = refBlock ? "REF" : "0";
+            document.getElementById('count-all').innerText = grandTotal;
+        }
+
+        // Hydrate config metrics on page startup
+        window.onload = function() {
+            const inputs = [
+                'meta-rec-name', 'meta-rec-mrn', 'meta-icu-bed', 'meta-don-name', 'meta-don-mrn', 
+                'meta-surg-ward', 'meta-surg-date', 'meta-proc-type', 'sign-neph-name', 'sign-neph-date',
+                'sign-surg-name', 'sign-surg-date', 'sign-uro-name', 'sign-uro-date', 'sign-icu-name', 'sign-icu-date'
+            ];
+            
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if(localStorage.getItem(`combi_${id}`)) el.value = localStorage.getItem(`combi_${id}`);
+                el.addEventListener('input', () => localStorage.setItem(`combi_${id}`, el.value));
+            });
+
+            document.querySelectorAll('.checkbox-item').forEach((item, index) => {
+                const parentCheck = item.querySelector('.chk-box');
+                if (localStorage.getItem(`combi_chk_item_${index}`) === 'true') {
+                    parentCheck.checked = true;
+                }
+            });
+
+            if (localStorage.getItem('global_wit_start_time')) {
+                startWIT();
+            }
+
+            updateProgress();
+        }
+    </script>
+</body>
+</html>
